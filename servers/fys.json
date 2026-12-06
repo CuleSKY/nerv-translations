@@ -98,6 +98,78 @@
         "ja": "FYS CSGO ビーストデスマッチ #{n}",
         "ko": "FYS CSGO 비스트 데스매치 #{n}"
       }
+    },
+    {
+      "match": "❤️【風  雲】 闲聊大厅 | 单挑/聊天/金蛋",
+      "names": {
+        "en": "FYS CS2 Lobby 1v1 / Chat / Golden Egg",
+        "zh-CN": "风云社 CS2 闲聊大厅 单挑/聊天/金蛋",
+        "ja": "FYS CS2 ロビー タイマン／チャット／金の卵",
+        "ko": "FYS CS2 로비 1대1 / 채팅 / 황금알"
+      }
+    },
+    {
+      "match": "❤️【風  雲】 娱乐休闲",
+      "names": {
+        "en": "FYS CS2 Mini-Games",
+        "zh-CN": "风云社 CS2 娱乐休闲",
+        "ja": "FYS CS2 ミニゲーム",
+        "ko": "FYS CS2 미니게임"
+      }
+    },
+    {
+      "match": "❤️【風  雲】 魔兽混战",
+      "names": {
+        "en": "FYS CS2 Beast Deathmatch",
+        "zh-CN": "风云社 CS2 魔兽混战",
+        "ja": "FYS CS2 ビーストデスマッチ",
+        "ko": "FYS CS2 비스트 데스매치"
+      }
+    },
+    {
+      "match": "❤️【風  雲】 匪镇谍影 Q群:{qq}",
+      "names": {
+        "en": "FYS CS2 Trouble in Terrorist Town",
+        "zh-CN": "风云社 CS2 匪镇谍影",
+        "ja": "FYS CS2 TTT",
+        "ko": "FYS CS2 TTT"
+      }
+    },
+    {
+      "match": "❤️【風  雲】 滑翔竞速 | 新手",
+      "names": {
+        "en": "FYS CS2 Surf Beginner",
+        "zh-CN": "风云社 CS2 滑翔竞速 新手",
+        "ja": "FYS CS2 サーフ 初心者",
+        "ko": "FYS CS2 서핑 초보자"
+      }
+    },
+    {
+      "match": "❤️【風  雲】 滑翔竞速 | 进阶",
+      "names": {
+        "en": "FYS CS2 Surf Advanced",
+        "zh-CN": "风云社 CS2 滑翔竞速 进阶",
+        "ja": "FYS CS2 サーフ 上級",
+        "ko": "FYS CS2 서핑 고급"
+      }
+    },
+    {
+      "match": "❤️【風  雲】 连跳竞赛 | 新手",
+      "names": {
+        "en": "FYS CS2 Bhop Beginner",
+        "zh-CN": "风云社 CS2 连跳竞赛 新手",
+        "ja": "FYS CS2 Bhop 初心者",
+        "ko": "FYS CS2 Bhop 초보자"
+      }
+    },
+    {
+      "match": "❤️【風  雲】 连跳竞赛 | 进阶",
+      "names": {
+        "en": "FYS CS2 Bhop Advanced",
+        "zh-CN": "风云社 CS2 连跳竞赛 进阶",
+        "ja": "FYS CS2 Bhop 上級",
+        "ko": "FYS CS2 Bhop 고급"
+      }
     }
   ]
 }

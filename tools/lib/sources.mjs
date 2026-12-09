@@ -9,11 +9,14 @@
 // - maps/names/<game>.json and i18n/map-list/<game>.json → keyed and sourced by the map's code, so a better English
 //   name or a changed community name never invalidates a translation; the Simplified name goes to the context and to the
 //   Traditional prefill.
+// - exg/parts/by-goods.json and common-words.json → i18n/zh-CN/exg/part-values.json (one text per value of a part,
+//   keyed `<list>#<part>#<n>`) and part-words.json (one per word of a part's name, keyed by the word); tools/lib/exg-parts.mjs.
 // - reminders/zh-CN.json → i18n/zh-CN/reminders.json without the QQ bot's texts (qq_…, Simplified Chinese only).
 //
 // Every source also gets a context file, i18n/context/<same path>, which tools/crowdin-project.mjs puts on the strings.
 // i18n/zh-CN/hant-phrases.json is written by hand and not generated here.
 import { contextPath, sourcePath } from './groups.mjs';
+import { checkParts, partSources } from './exg-parts.mjs';
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -163,6 +166,15 @@ export function buildSources(repo) {
       if (shown !== undefined) from[entry.name] = shown;
     }
     emit(`maps/names/${game}.json`, texts, contexts, from);
+  }
+
+  const byGoods = readJson(repo, 'exg/parts/by-goods.json');
+  if (byGoods) {
+    const problems = checkParts(byGoods, readJson(repo, 'exg/parts/common-words.json'));
+    if (problems.length) throw new Error(`exg/parts/ is not valid: ${problems.slice(0, 5).join('; ')}${problems.length > 5 ? `; … (${problems.length} in all)` : ''}`);
+    const { values, words } = partSources(byGoods);
+    emit('exg/part-values.json', values.texts, values.contexts, {});
+    emit('exg/part-words.json', words.texts, words.contexts, {});
   }
 
   const reminders = readJson(repo, 'reminders/zh-CN.json');

@@ -29,6 +29,13 @@ export const GROUPS = [
   // The reminders' Traditional Chinese is converted from Simplified at the page (README, "换图提醒"), so it is not
   // translated here.
   { name: 'reminders', glob: 'reminders.json', test: /^reminders\.json$/, grammar: 'template', hant: null, update: 'update_as_unapproved', excluded: ['zh-TW'] },
+  // EXG's character-model part words (exg/parts/, published by the pack tool). Traditional Chinese is converted from
+  // Simplified at the page, so it is not translated here. A value's key is its place in the part, not its text, and
+  // the pack tool changes a value's Simplified name only when the model changed what it shows: the old translation
+  // then describes another thing, so it loses its approval (update_as_unapproved) and the page writes Simplified until
+  // it is approved again. A word's key is the word itself, so its source cannot change under it.
+  { name: 'exg-part-values', glob: 'exg/part-values.json', test: /^exg\/part-values\.json$/, grammar: 'plain', hant: null, update: 'update_as_unapproved', excluded: ['zh-TW'] },
+  { name: 'exg-part-words', glob: 'exg/part-words.json', test: /^exg\/part-words\.json$/, grammar: 'plain', hant: null, update: 'update_without_changes', excluded: ['zh-TW'] },
   // The phrase corrections names take: Simplified phrase → the Traditional form, Traditional Chinese only.
   { name: 'hant-phrases', glob: 'hant-phrases.json', test: /^hant-phrases\.json$/, grammar: 'plain', hant: 'seed', update: 'update_without_changes', excluded: ['en', 'ja', 'ko'] },
 ];

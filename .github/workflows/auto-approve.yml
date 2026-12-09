@@ -1,0 +1,56 @@
+# Approves the AI drafts of the English, Japanese and Korean translations that pass the checks of tools/auto-approve.mjs
+# (variables, ICU syntax, length, glossary), and leaves the others for a person with the reasons in the job summary
+# (i18n 功能 8: “EXG 的内容过检查、抽查后成批审定”). Traditional Chinese is never approved here. A translation a person
+# wrote or approved is not touched. The approvals reach the repository the usual way: the approval webhook starts
+# crowdin-download.yml, which opens its pull request.
+#
+# It only reports what it would approve unless it is switched on:
+# - by hand (Actions → auto-approve → Run workflow), with “approve” ticked;
+# - on the daily schedule, once the repository variable AUTO_APPROVE_SCHEDULED is set to true
+#   (Settings → Secrets and variables → Actions → Variables).
+# What it may approve and how strict the checks are is in tools/auto-approve.config.mjs.
+# Needs the repository secret CROWDIN_PERSONAL_TOKEN, the one crowdin-download.yml uses; it must belong to a user who may
+# approve translations in the project.
+name: auto-approve
+
+on:
+  schedule:
+    - cron: "47 9 * * *"
+  workflow_dispatch:
+    inputs:
+      approve:
+        description: Approve the translations that pass (leave off to only report which would be approved)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# The same group as crowdin-download.yml: the two never run side by side.
+concurrency:
+  group: crowdin
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Install the tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the drafts and approve the ones that pass
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+          APPROVE: ${{ (github.event_name == 'workflow_dispatch' && inputs.approve) || (github.event_name == 'schedule' && vars.AUTO_APPROVE_SCHEDULED == 'true') }}
+        run: |
+          if [ "$APPROVE" = "true" ]; then
+            node tools/auto-approve.mjs --apply
+          else
+            node tools/auto-approve.mjs
+          fi

@@ -1,0 +1,27 @@
+{
+  "about": "Sample drafts for `node tools/auto-approve.mjs --offline tools/test/fixtures/auto-approve-sample.json`. `expect` is what tools/test/auto-approve.test.mjs asserts: approve, skip, or fail:<check>.",
+  "items": [
+    { "key": "zed.r4", "group": "names-servers", "language": "en", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ Hard #{n}", "expect": "approve" },
+    { "key": "zed.r4", "group": "names-servers", "language": "ja", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ 上級 #{n}", "expect": "approve" },
+    { "key": "zed.r4", "group": "names-servers", "language": "ko", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ 고급 #{n}", "expect": "approve" },
+    { "key": "gear", "group": "server-labels", "language": "en", "source": "装备", "text": "Gear", "expect": "approve" },
+    { "key": "ze_a", "group": "names-maps", "language": "en", "source": "ze_a", "text": "ze_a", "expect": "approve" },
+
+    { "key": "zed.r4", "group": "names-servers", "language": "en", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ Hard", "expect": "fail:variables" },
+    { "key": "zed.r4", "group": "names-servers", "language": "en", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ Hard #{number}", "expect": "fail:variables" },
+    { "key": "zed.r4", "group": "names-servers", "language": "ja", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ 上級 #{n", "expect": "fail:template" },
+    { "key": "zed.r4", "group": "names-servers", "language": "ko", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ 고급 #{n} }", "expect": "fail:template" },
+    { "key": "map", "group": "names-maps", "language": "en", "source": "地图", "text": "Map of the northern forest where the zombies run from the old castle to the tower", "expect": "fail:length" },
+    { "key": "long", "group": "names-maps", "language": "en", "source": "僵尸乐园的第二张关卡，从城堡逃到塔顶", "text": "Ok", "expect": "fail:length" },
+    { "key": "zed.r4", "group": "names-servers", "language": "en", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 KZ Difficult #{n}", "expect": "fail:glossary" },
+    { "key": "zed.r4", "group": "names-servers", "language": "ja", "source": "僵尸乐园 CS2 攀岩 KZ 困难 #{n}", "text": "ZombiEden CS2 クライム 上級 #{n}", "expect": "fail:glossary" },
+    { "key": "gear", "group": "server-labels", "language": "en", "source": "装备", "text": "   ", "expect": "fail:empty" },
+    { "key": "gear", "group": "server-labels", "language": "ko", "source": "装备", "text": "장비", "qaFailed": true, "expect": "fail:crowdin-qa" },
+    { "key": "gear", "group": "server-labels", "language": "ko", "source": "装备", "text": "장비 장비 장비 장비 장비 장비 장비 장비", "maxLength": 5, "expect": "fail:max-length" },
+
+    { "key": "gear", "group": "server-labels", "language": "en", "source": "装备", "text": "Gear", "approved": true, "expect": "skip" },
+    { "key": "gear", "group": "server-labels", "language": "ja", "source": "装备", "text": "装備", "provider": null, "expect": "skip" },
+    { "key": "gear", "group": "server-labels", "language": "zh-TW", "source": "装备", "text": "裝備", "expect": "skip" },
+    { "key": "title", "group": "reminders", "language": "en", "source": "换图通知", "text": "Map changed", "expect": "skip" }
+  ]
+}

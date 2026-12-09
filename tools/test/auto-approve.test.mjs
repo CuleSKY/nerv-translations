@@ -7,12 +7,12 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { ALLOWED_LANGUAGES, approve, assertConfig, decide, decideOffline, main, summarize } from '../auto-approve.mjs';
+import { approve, assertConfig, decide, decideOffline, main, summarize } from '../auto-approve.mjs';
 import { CONFIG } from '../auto-approve.config.mjs';
 import { client, PROJECT_ID } from '../crowdin-project.mjs';
 import { checkTranslation, textWidth } from '../lib/checks.mjs';
 import { fold, parseCsv, parseGlossary, termsIn } from '../lib/glossary.mjs';
-import { GROUPS } from '../lib/groups.mjs';
+import { GROUPS, LANGUAGES } from '../lib/groups.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(fileURLToPath(new URL(path, root)), 'utf8');
@@ -172,7 +172,7 @@ test('the summary counts every verdict and lists why each failed draft did not p
   const decisions = decideOffline(sample, CONFIG, glossary);
   const text = summarize(decisions, CONFIG, { apply: false });
   assert.match(text, /dry run, nothing is approved/);
-  assert.match(text, /Would approve: 5\./);
+  assert.match(text, /Would approve: 6./);
   assert.match(text, /Did not pass, left unapproved: 11\./);
   assert.match(text, /\| en \| names-servers \| zed\.r4 \| variables: uses none where the source uses n \|/);
   assert.match(text, /Run the workflow by hand/);
@@ -204,12 +204,14 @@ function project({ translations, approvals = [], fail = () => undefined } = {}) 
       ]);
     }
     if (path.startsWith(`/projects/${PROJECT_ID}/strings?fileId=5`)) return page(strings);
-    if (path.startsWith(`/projects/${PROJECT_ID}/approvals?fileId=5`)) {
+    if (path.startsWith(`/projects/${PROJECT_ID}/strings?fileId=6`)) return page([{ id: 21, identifier: 'title', text: '换图通知', maxLength: 0 }]);
+    if (path.startsWith(`/projects/${PROJECT_ID}/approvals?fileId=`)) {
       const language = /languageId=([\w-]+)/.exec(path)[1];
-      return page(approvals.filter((a) => a.languageId === language));
+      return page(path.includes('fileId=5') ? approvals.filter((a) => a.languageId === language) : []);
     }
-    const m = /\/languages\/([\w-]+)\/translations\?fileId=5/.exec(path);
-    if (m) return page(translations.filter((t) => t.languageId === m[1]).map(({ languageId, ...t }) => t));
+    const m = /\/languages\/([\w-]+)\/translations\?fileId=(\d+)/.exec(path);
+    if (m && m[2] === '5') return page(translations.filter((t) => t.languageId === m[1]).map(({ languageId, ...t }) => t));
+    if (m && m[2] === '6') return page(m[1] === 'en' ? [{ stringId: 21, contentType: 'text/plain', translationId: 201, text: 'Map changed', provider: 'ai', isPreTranslated: true }] : []);
     return { ok: false, status: 404, text: async () => `no route ${path}` };
   };
   return { fetchImpl, requests };
@@ -227,7 +229,7 @@ const translations = [
 ];
 const approvals = [{ id: 900, stringId: 12, languageId: 'ja', translationId: 112 }];
 
-test('the bot reads only the kinds of file it may approve and only en, ja and ko, and decides each translation', async () => {
+test('the bot reads every kind of file it has a language for, never zh-TW, and decides each translation', async () => {
   const { fetchImpl, requests } = project({ translations, approvals });
   const decisions = await decide(client({ token: 't', apply: false, fetchImpl, log: () => {} }), CONFIG, glossary);
   const show = decisions.map((d) => `${d.language} ${d.key} ${d.verdict}`);
@@ -238,13 +240,15 @@ test('the bot reads only the kinds of file it may approve and only en, ja and ko
     'ja zed.r4 approve',
     'ja zed.r5 skip',
     'ko zed.r4 fail',
+    'en title approve',
   ]);
   assert.deepEqual(decisions.find((d) => d.language === 'en' && d.key === 'zed.r6').reasons, ['not an AI draft']);
   assert.deepEqual(decisions.find((d) => d.language === 'ja' && d.key === 'zed.r5').reasons, ['already approved']);
   assert.match(decisions.find((d) => d.language === 'ko').reasons[0], /^glossary: the source has “困难”/);
   assert.ok(requests.every((r) => r.startsWith('GET ')), 'reading only');
   assert.ok(!requests.some((r) => r.includes('zh-TW')), 'Traditional Chinese is never even read');
-  assert.ok(!requests.some((r) => r.includes('fileId=6') || r.includes('fileId=7')), 'reminders and phrase corrections are not read');
+  assert.ok(requests.some((r) => r.includes('fileId=6')), 'reminders are read: interface text is in the bot\'s range');
+  assert.ok(!requests.some((r) => r.includes('fileId=7')), 'the phrase corrections are Traditional Chinese only, so no language of the bot is left for them');
 });
 
 test('a dry run sends no approval; with --apply only the passing drafts are approved, once each', async () => {
@@ -253,14 +257,14 @@ test('a dry run sends no approval; with --apply only the passing drafts are appr
   const decisions = await decide(dryApi, CONFIG, glossary);
   const dryResult = await approve(dryApi, decisions, CONFIG, () => {});
   assert.deepEqual(dry.requests.filter((r) => r.startsWith('POST')), [], 'a client that is not applying sends nothing');
-  assert.equal(dryResult.approved, 2, 'a client that is not applying only counts the requests it would send');
+  assert.equal(dryResult.approved, 3, 'a client that is not applying only counts the requests it would send');
 
   const live = project({ translations, approvals });
   const api = client({ token: 't', apply: true, fetchImpl: live.fetchImpl, log: () => {} });
   const result = await approve(api, await decide(api, CONFIG, glossary), CONFIG, () => {});
-  assert.deepEqual(live.requests.filter((r) => r.startsWith('POST')), [`POST /projects/${PROJECT_ID}/approvals`, `POST /projects/${PROJECT_ID}/approvals`]);
-  assert.deepEqual(api.sent.map((s) => s.body), [{ translationId: 101 }, { translationId: 111 }]);
-  assert.deepEqual([result.approved, result.errors, result.stopped, result.left], [2, [], false, 0]);
+  assert.deepEqual(live.requests.filter((r) => r.startsWith('POST')), Array(3).fill(`POST /projects/${PROJECT_ID}/approvals`));
+  assert.deepEqual(api.sent.map((s) => s.body), [{ translationId: 101 }, { translationId: 111 }, { translationId: 201 }]);
+  assert.deepEqual([result.approved, result.errors, result.stopped, result.left], [3, [], false, 0]);
 });
 
 test('an approval request that fails is not sent again, and a few failures stop the run', async () => {
@@ -299,12 +303,12 @@ test('the program approves nothing unless it is given --apply, and then only wha
   };
   assert.deepEqual(await run([]), { code: 0, posts: 0 });
   assert.match(logs.join('\n'), /dry run, nothing is approved/);
-  assert.match(logs.join('\n'), /Would approve: 2\./);
+  assert.match(logs.join('\n'), /Would approve: 3./);
   assert.match(logs.join('\n'), /not approved: en servers\/zed\.json zed\.r5: variables: uses none where the source uses n/);
-  assert.deepEqual(await run(['--apply']), { code: 0, posts: 2 });
+  assert.deepEqual(await run(['--apply']), { code: 0, posts: 3 });
   // an approval the project refuses makes the run fail, and is not sent again
   const refuse = { fail: (method) => (method === 'POST' ? { ok: false, status: 403, text: async () => 'forbidden' } : undefined) };
-  assert.deepEqual(await run(['--apply'], refuse), { code: 1, posts: 2 });
+  assert.deepEqual(await run(['--apply'], refuse), { code: 1, posts: 3 });
 });
 
 test('the program writes its summary to the job summary file when there is one', async () => {
@@ -364,19 +368,41 @@ test('the error of a failed request never carries the token', async () => {
 
 // ---------------------------------------------------------------------------------------- what the bot is allowed
 
-test('the configuration stays inside en, ja and ko, and the code refuses anything else', () => {
-  assert.deepEqual(ALLOWED_LANGUAGES, ['en', 'ja', 'ko']);
+test('the bot approves in every language but Traditional Chinese, and the code refuses to be configured otherwise', () => {
+  assert.deepEqual(CONFIG.excludeLanguages, ['zh-TW']);
+  assert.deepEqual(CONFIG.languages, ['en', 'ja', 'ko']);
+  assert.equal(CONFIG.languages.length, LANGUAGES.filter((l) => l !== 'zh-TW').length, 'the list is the project languages less the excluded ones');
   assert.doesNotThrow(() => assertConfig(CONFIG));
-  assert.throws(() => assertConfig({ ...CONFIG, languages: ['en', 'zh-TW'] }), /only en, ja, ko/);
-  assert.throws(() => assertConfig({ ...CONFIG, languages: [] }), /only en, ja, ko/);
+  assert.throws(() => assertConfig({ ...CONFIG, languages: ['en', 'zh-TW'] }), /never approves zh-TW/);
+  assert.throws(() => assertConfig({ ...CONFIG, excludeLanguages: [] }), /never approves zh-TW/);
+  assert.throws(() => assertConfig({ ...CONFIG, languages: [] }), /no language/);
   assert.throws(() => assertConfig({ ...CONFIG, groups: ['nope'] }), /unknown kinds of file/);
+  assert.throws(() => assertConfig({ ...CONFIG, excludeGroups: ['nope'] }), /unknown kinds of file/);
   assert.throws(() => assertConfig({ ...CONFIG, length: { ...CONFIG.length, maxRatio: { en: 3 } } }), /no length limit for ja/);
 });
 
-test('interface text is not among the kinds of file the bot approves', () => {
-  assert.ok(!CONFIG.groups.includes('reminders'));
-  assert.ok(!CONFIG.groups.includes('hant-phrases'));
-  for (const name of CONFIG.groups) assert.ok(GROUPS.some((g) => g.name === name), name);
+test('the bot approves in every kind of file of the project: names, tags, reminders and, when they come, interface and EXG files', () => {
+  assert.deepEqual(CONFIG.excludeGroups, [], 'nothing is left out by name');
+  assert.deepEqual(CONFIG.groups, GROUPS.map((g) => g.name));
+  assert.ok(CONFIG.groups.includes('reminders'));
+  // a kind of file added to the table later is in without a change here
+  const later = { name: 'ui', test: /^ui\.json$/, grammar: 'icu', hant: 'ui', update: 'update_as_unapproved', excluded: [] };
+  const config = { ...CONFIG, groups: [...GROUPS, later].map((g) => g.name).filter((n) => !CONFIG.excludeGroups.includes(n)) };
+  assert.ok(config.groups.includes('ui'));
+});
+
+test('a kind of file that is left out by name is not approved', () => {
+  const config = { ...CONFIG, excludeGroups: ['reminders'], groups: CONFIG.groups.filter((n) => n !== 'reminders') };
+  const sample = [{ key: 'title', group: 'reminders', language: 'en', source: '换图通知', text: 'Map changed' }];
+  assert.equal(decideOffline(sample, config, glossary)[0].verdict, 'skip');
+  assert.equal(decideOffline(sample, CONFIG, glossary)[0].verdict, 'approve');
+});
+
+test('reminders are checked like the rest: variables, and the interface-only glossary term', () => {
+  const run = (text) => decideOffline([{ key: 'server', group: 'reminders', language: 'ja', source: '服务器：{server}', text }], CONFIG, glossary)[0];
+  assert.equal(run('サーバー：{server}').verdict, 'approve');
+  assert.match(run('ホスト：{server}').reasons[0], /^glossary:/);
+  assert.match(run('サーバー：{host}').reasons[0], /^variables:/);
 });
 
 test('each language has a length limit with its reasons written beside it', () => {

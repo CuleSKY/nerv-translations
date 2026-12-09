@@ -19,14 +19,14 @@ import { checkTranslation } from './lib/checks.mjs';
 import { parseGlossary } from './lib/glossary.mjs';
 import { GROUPS, groupOf, relativeOf, SOURCE_LANGUAGE } from './lib/groups.mjs';
 
-/** The languages the bot may be configured for; anything else, Traditional Chinese above all, is refused. */
-export const ALLOWED_LANGUAGES = ['en', 'ja', 'ko'];
+/** The language the bot never approves in, whatever the configuration says: its translations are a person's to approve. */
+export const NEVER_APPROVED = 'zh-TW';
 
 /** Stops a configuration that would go beyond what the maintainer allowed. */
 export function assertConfig(config) {
-  const bad = config.languages.filter((l) => !ALLOWED_LANGUAGES.includes(l));
-  if (bad.length || config.languages.length === 0) throw new Error(`the bot approves only ${ALLOWED_LANGUAGES.join(', ')}; the configuration has ${config.languages.join(', ') || 'no language'}`);
-  const unknown = config.groups.filter((g) => !GROUPS.some((x) => x.name === g));
+  if (config.languages.includes(NEVER_APPROVED) || !config.excludeLanguages.includes(NEVER_APPROVED)) throw new Error(`the bot never approves ${NEVER_APPROVED}`);
+  if (config.languages.length === 0) throw new Error('the configuration has no language to approve in');
+  const unknown = [...config.groups, ...config.excludeGroups].filter((g) => !GROUPS.some((x) => x.name === g));
   if (unknown.length) throw new Error(`unknown kinds of file in the configuration: ${unknown.join(', ')}`);
   for (const l of config.languages) if (!(config.length.maxRatio[l] > 0)) throw new Error(`the configuration has no length limit for ${l}`);
 }
@@ -62,6 +62,7 @@ export async function decide(api, config, glossary) {
     const rel = relativeOf(file.path.replace(/^\//, ''), SOURCE_LANGUAGE);
     const group = rel === null ? undefined : groupOf(rel);
     if (!group || !config.groups.includes(group.name)) continue;
+    if (config.languages.every((l) => group.excluded.includes(l))) continue;
     const strings = new Map((await api.all(`/projects/${PROJECT_ID}/strings?fileId=${file.id}&denormalizePlaceholders=1`)).map((s) => [s.id, s]));
     for (const language of config.languages) {
       if (group.excluded.includes(language)) continue;

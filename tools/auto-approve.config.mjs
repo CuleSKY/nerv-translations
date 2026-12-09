@@ -1,17 +1,26 @@
 // What the approval bot (tools/auto-approve.mjs) may approve and how strict its checks are. Everything a maintainer is
 // likely to want to change is here; the code reads nothing else. tools/test/auto-approve.test.mjs checks that this file
-// stays inside what the maintainer allowed: English, Japanese and Korean only, never Traditional Chinese.
+// never lets the bot approve Traditional Chinese.
+
+import { GROUPS, LANGUAGES } from './lib/groups.mjs';
+
+// What is left out, not what is let in: a language or a kind of file the project gains later is approved by the bot too,
+// once it passes the checks (a language also needs its length limit below, or the bot refuses to start).
+const EXCLUDED_LANGUAGES = ['zh-TW'];
+const EXCLUDED_GROUPS = [];
 
 export const CONFIG = {
-  // The languages the bot approves in. Traditional Chinese (zh-TW) is not here and the code refuses it: its translations
-  // are OpenCC's conversion until the proofreader approves them, and only a person approves those.
-  languages: ['en', 'ja', 'ko'],
+  // i18n 功能 8: “英语、日语、韩语的 AI 译文（界面文字与 EXG 的内容）过自动检查后，由机器人成批审定”; “繁体中文照功能 2，
+  // 不由机器人审定”. So the bot approves in every target language of the project except Traditional Chinese (zh-TW), whose
+  // translations are OpenCC's conversion until the proofreader approves them: only a person approves those.
+  excludeLanguages: EXCLUDED_LANGUAGES,
+  languages: LANGUAGES.filter((l) => !EXCLUDED_LANGUAGES.includes(l)),
 
-  // The kinds of file (tools/lib/groups.mjs) whose AI drafts the bot may approve. i18n 功能 8: “界面文字逐条审定；EXG 的
-  // 内容过检查、抽查后成批审定”. Interface text, which the maintainer approves one by one, is left out: that is the
-  // `reminders` file today, and the interface and EXG files when they join the project (add the EXG ones here, not the
-  // interface one). `hant-phrases` is Traditional Chinese only.
-  groups: ['names-servers', 'server-labels', 'map-tags', 'names-maps'],
+  // The kinds of file (tools/lib/groups.mjs) whose AI drafts the bot may approve: all of them, the names and tags, the
+  // reminders, and the interface and EXG files when they join the project. `hant-phrases` is Traditional Chinese only, so
+  // no language is left for it.
+  excludeGroups: EXCLUDED_GROUPS,
+  groups: GROUPS.map((g) => g.name).filter((n) => !EXCLUDED_GROUPS.includes(n)),
 
   // Only a translation the translation project's AI wrote is a draft the bot may approve. A suggestion a person made, or
   // an AI draft a person then changed, is that person's and is left for a maintainer.

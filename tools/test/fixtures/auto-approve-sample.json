@@ -22,6 +22,6 @@
     { "key": "gear", "group": "server-labels", "language": "en", "source": "装备", "text": "Gear", "approved": true, "expect": "skip" },
     { "key": "gear", "group": "server-labels", "language": "ja", "source": "装备", "text": "装備", "provider": null, "expect": "skip" },
     { "key": "gear", "group": "server-labels", "language": "zh-TW", "source": "装备", "text": "裝備", "expect": "skip" },
-    { "key": "title", "group": "reminders", "language": "en", "source": "换图通知", "text": "Map changed", "expect": "skip" }
+    { "key": "title", "group": "reminders", "language": "en", "source": "换图通知", "text": "Map changed", "expect": "approve" }
   ]
 }

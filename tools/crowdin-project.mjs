@@ -59,8 +59,24 @@ export function redactHeaders(body) {
 /** The JSON key of a Crowdin string: for a key with a dot in it ("zed.r1") the parser writes the identifier in quotes. */
 export const keyOf = (identifier) => identifier.replace(/^"(.*)"$/s, '$1');
 
-/** A client that sends nothing but reads unless `apply`. @param {typeof fetch} [fetchImpl] */
-export function client({ token, apply, fetchImpl = fetch, log = console.log }) {
+/**
+ * A client that sends nothing but reads unless `apply`.
+ *
+ * A read (GET) that fails with a network error, a 429 or a 5xx is sent again, up to `retries` times, after `baseDelayMs`
+ * and then twice that and so on, or after the Retry-After the server gave. Any other request is sent once and never
+ * again: it may have taken effect before its answer was lost, and sending it twice is not this client's call.
+ * @param {typeof fetch} [fetchImpl]
+ */
+export function client({
+  token,
+  apply,
+  fetchImpl = fetch,
+  log = console.log,
+  retries = 3,
+  baseDelayMs = 1000,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  timeoutMs = 60000,
+}) {
   const sent = [];
   async function request(method, path, body, headers = {}) {
     const mutating = method !== 'GET';
@@ -71,14 +87,31 @@ export function client({ token, apply, fetchImpl = fetch, log = console.log }) {
       log(raw ? `would send ${method} ${path} (${body.length} bytes)` : `would send ${method} ${path}\n${JSON.stringify(redactHeaders(body), null, 2)}`);
       return undefined;
     }
-    const res = await fetchImpl(`${API}${path}`, {
+    const init = () => ({
       method,
       headers: { Authorization: `Bearer ${token}`, ...(body && !raw ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: body ? (raw ? body : JSON.stringify(body)) : undefined,
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${await res.text()}`);
-    if (mutating) sent.push({ method, path, body });
-    return res.status === 204 ? undefined : res.json();
+    const attempts = mutating ? 1 : retries + 1;
+    for (let attempt = 1; ; attempt++) {
+      let res;
+      try {
+        res = await fetchImpl(`${API}${path}`, init());
+      } catch (e) {
+        if (attempt >= attempts) throw new Error(`${method} ${path}: ${e instanceof Error ? e.message : e}`);
+        await sleep(baseDelayMs * 2 ** (attempt - 1));
+        continue;
+      }
+      if (!res.ok && attempt < attempts && (res.status === 429 || res.status >= 500)) {
+        const after = Number(res.headers?.get?.('retry-after'));
+        await sleep(Number.isFinite(after) && after > 0 ? after * 1000 : baseDelayMs * 2 ** (attempt - 1));
+        continue;
+      }
+      if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${await res.text()}`);
+      if (mutating) sent.push({ method, path, body });
+      return res.status === 204 ? undefined : res.json();
+    }
   }
   /** Every item of a paged listing. */
   async function all(path) {

@@ -51,6 +51,22 @@ files:
     excluded_target_languages: [zh-TW]
     labels: [reminders]
 
+  # EXG's character-model part words: Traditional Chinese is converted from Simplified at the page, so it is not translated here.
+  # A value's source changes only when the model shows something else there, so its translation loses its approval.
+  - source: /i18n/zh-CN/exg/part-values.json
+    translation: /i18n/%two_letters_code%/exg/part-values.json
+    languages_mapping: *languages
+    update_option: update_as_unapproved
+    excluded_target_languages: [zh-TW]
+    labels: [exg-part-values]
+
+  - source: /i18n/zh-CN/exg/part-words.json
+    translation: /i18n/%two_letters_code%/exg/part-words.json
+    languages_mapping: *languages
+    update_option: update_without_changes
+    excluded_target_languages: [zh-TW]
+    labels: [exg-part-words]
+
   # The phrase corrections the names' Traditional conversion takes: Traditional Chinese only.
   - source: /i18n/zh-CN/hant-phrases.json
     translation: /i18n/%two_letters_code%/hant-phrases.json

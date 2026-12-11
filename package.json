@@ -10,6 +10,7 @@
     "sync": "node tools/sync-sources.mjs",
     "sync:check": "node tools/sync-sources.mjs --check",
     "check:format": "node tools/check-format.mjs",
+    "check:exg": "node tools/check-exg-parts.mjs",
     "test": "node --test \"tools/test/*.test.mjs\""
   },
   "dependencies": {

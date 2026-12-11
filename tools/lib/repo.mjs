@@ -28,7 +28,7 @@ export function loadRepo(root) {
   for (const dir of ['servers', 'maps', 'reminders', 'i18n/registry', 'i18n/map-list']) {
     for (const p of listFiles(root, dir)) if (p.endsWith('.json')) read(p);
   }
-  for (const p of ['server-labels.json', 'i18n/zh-CN/hant-phrases.json']) {
+  for (const p of ['server-labels.json', 'i18n/zh-CN/hant-phrases.json', 'exg/parts/by-goods.json', 'exg/parts/common-words.json']) {
     if (statSync(join(root, p), { throwIfNoEntry: false })?.isFile()) read(p);
   }
   return repo;
@@ -40,5 +40,6 @@ export const GENERATED_ROOTS = [
   'i18n/context',
   'i18n/zh-CN/servers',
   'i18n/zh-CN/maps',
+  'i18n/zh-CN/exg',
 ];
 export const GENERATED_FILES = ['i18n/zh-CN/server-labels.json', 'i18n/zh-CN/reminders.json'];

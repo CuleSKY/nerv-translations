@@ -41,9 +41,14 @@ jobs:
           node-version: "22"
       - name: Install the tools
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check EXG's part word lists
+        run: node tools/check-exg-parts.mjs
       - name: Check that the generated sources are up to date
+        if: success() || failure()
         run: node tools/sync-sources.mjs --check
       - name: Check the variables and ICU syntax of the translations
+        if: success() || failure()
         run: node tools/check-format.mjs
       - name: Run the tests of the tools
+        if: success() || failure()
         run: node --test "tools/test/*.test.mjs"

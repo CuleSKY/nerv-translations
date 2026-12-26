@@ -1,5 +1,5 @@
 {
-  "next": 6,
+  "next": 8,
   "entries": [
     {
       "id": "rss.r1",
@@ -20,6 +20,14 @@
     {
       "id": "rss.r5",
       "match": "[RSS] 미겜시 {rest}"
+    },
+    {
+      "id": "rss.r6",
+      "match": "[SSZ] 신세계 좀비탈출 서버 {rest}"
+    },
+    {
+      "id": "rss.r7",
+      "match": "[RSS] KZ 등산서버 고급반(5~9티어) {rest}"
     }
   ]
 }

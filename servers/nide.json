@@ -8,7 +8,7 @@
         "ja": "NiDE ゾンビエスケープ NoSteam",
         "ko": "NiDE 좀비 탈출 NoSteam"
       },
-      "marks": [{"text": "[Free VIP]"}]
+      "marks": [{"text": "[Free VIP]", "label": "nide-free-vip"}]
     },
     {
       "match": "Zombie Revival ● NiDE.GG ● NoSteam{rest}",
@@ -18,7 +18,7 @@
         "ja": "NiDE ゾンビリバイバル NoSteam",
         "ko": "NiDE 좀비 리바이벌 NoSteam"
       },
-      "marks": [{"text": "[Free VIP]"}]
+      "marks": [{"text": "[Free VIP]", "label": "nide-free-vip"}]
     }
   ]
 }

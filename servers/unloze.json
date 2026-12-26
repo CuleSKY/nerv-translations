@@ -7,7 +7,18 @@
         "zh-CN": "Unloze 僵尸逃跑",
         "ja": "Unloze ゾンビエスケープ",
         "ko": "Unloze 좀비 탈출"
-      }
+      },
+      "marks": [{"text": "[EVENT]", "label": "unloze-event"}]
+    },
+    {
+      "match": "UNLOZE | Zombie Escape | LagCompensation | NoSteam",
+      "names": {
+        "en": "Unloze Zombie Escape",
+        "zh-CN": "Unloze 僵尸逃跑",
+        "ja": "Unloze ゾンビエスケープ",
+        "ko": "Unloze 좀비 탈출"
+      },
+      "marks": [{"text": "[EVENT]", "label": "unloze-event"}]
     },
     {
       "match": "UNLOZE.com/stoat | Zombie Escape {n}",

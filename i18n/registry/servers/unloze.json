@@ -1,5 +1,5 @@
 {
-  "next": 5,
+  "next": 6,
   "entries": [
     {
       "id": "unloze.r1",
@@ -16,6 +16,10 @@
     {
       "id": "unloze.r4",
       "match": "UNLOZE.com/stoat | [ZRiot: {day}] {stage} | Ranking"
+    },
+    {
+      "id": "unloze.r5",
+      "match": "UNLOZE | Zombie Escape | LagCompensation | NoSteam"
     }
   ]
 }
